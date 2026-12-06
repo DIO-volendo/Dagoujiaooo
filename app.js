@@ -10,7 +10,6 @@ const faceModel = 'https://storage.googleapis.com/mediapipe-models/face_landmark
 let faceLandmarker;
 let cameraStream;
 let cameraRunning = false;
-let processingFrame = false;
 let mouthWasOpen = false;
 let lastBarkAt = 0;
 let headPoseSamples = [];
@@ -113,12 +112,11 @@ function detectHeadGesture(landmarks, now) {
 
 function detectMouth() {
   if (!cameraRunning) return;
-  if (cameraVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || processingFrame) {
+  if (cameraVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
     window.requestAnimationFrame(detectMouth);
     return;
   }
 
-  processingFrame = true;
   try {
     const result = faceLandmarker.detectForVideo(cameraVideo, performance.now());
     const landmarks = result.faceLandmarks?.[0];
@@ -149,8 +147,6 @@ function detectMouth() {
     stopCamera(false);
     setCameraStatus('嘴型识别失败，请关闭摄像头后重试。', 'error');
     return;
-  } finally {
-    processingFrame = false;
   }
 
   window.requestAnimationFrame(detectMouth);
