@@ -54,7 +54,11 @@
     margin-left:4px;border:1px solid rgba(122,63,16,.3);background:#fff;
     color:#7a3f10;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;
   }
-  #skipBtn:hover{background:#ffe3c4}
+  #toggleBgm{
+    border:1px solid rgba(122,63,16,.3);background:#fff;
+    color:#7a3f10;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;
+  }
+  #skipBtn:hover,#toggleBgm:hover{background:#ffe3c4}
 
   /* ---- camera interaction ---- */
   #cameraWidget{
@@ -190,7 +194,7 @@
 
   <aside id="cameraWidget" aria-label="摄像头互动">
     <video id="cameraVideo" autoplay muted playsinline aria-label="摄像头预览"></video>
-    <p id="cameraStatus" aria-live="polite">打开摄像头，张嘴让大狗跟你一起叫</p>
+    <p id="cameraStatus" aria-live="polite">打开摄像头，张嘴、点头或摇头逗大狗</p>
     <button id="cameraButton" type="button">开启摄像头互动</button>
     <p id="cameraPrivacy">画面只在浏览器本地识别，不会上传</p>
   </aside>
@@ -200,6 +204,7 @@
     <span id="nowLabel">正在播放</span>
     <span id="nowState">▶</span>
     <a id="nowLink" href="#" target="_blank" rel="noopener"></a>
+    <button id="toggleBgm" type="button" aria-label="暂停背景音乐">暂停 BGM</button>
     <button id="skipBtn" title="随机切到下一首">跳过</button>
   </div>
 
@@ -215,6 +220,7 @@
     <span>👆 按住 = 严肃 + 叫叫叫，松手持续叫</span>
     <span>⇄ 左右晃 = 摸头</span>
     <span>⇅ 上下晃 = 摸头</span>
+    <span>点头 / 摇头 = 大狗跟着晃</span>
   </div>
   <div id="foot">BGM / 叫声素材来自大狗原网页 · MP3 音乐本地播放</div>
 
@@ -265,6 +271,7 @@ const overlay  = document.getElementById('overlay');
 const nowPill  = document.getElementById('nowPill');
 const nowState = document.getElementById('nowState');
 const nowLink  = document.getElementById('nowLink');
+const toggleBgmButton = document.getElementById('toggleBgm');
 const skipBtn  = document.getElementById('skipBtn');
 const cameraWidget = document.getElementById('cameraWidget');
 const cameraVideo = document.getElementById('cameraVideo');
@@ -392,7 +399,7 @@ function finishBark(){
   stopShake(); stopZoom();
   refreshDog();
   bgmAudio.volume = BGM_VOLUME;
-  nowState.textContent='▶ 播放中';
+  updateBgmControls();
   nowPill.classList.remove('ducked');
 }
 
@@ -444,6 +451,31 @@ async function playTrack(t){
     nowState.textContent = '音乐播放失败';
   }
 }
+
+function updateBgmControls(){
+  const isPaused = bgmAudio.paused;
+  toggleBgmButton.textContent = isPaused ? '播放 BGM' : '暂停 BGM';
+  toggleBgmButton.setAttribute('aria-label', isPaused ? '继续播放背景音乐' : '暂停背景音乐');
+  if(started && !holding && !barkPlaying){
+    nowState.textContent = isPaused ? 'Ⅱ 已暂停' : '▶ 播放中';
+  }
+}
+
+bgmAudio.addEventListener('play', updateBgmControls);
+bgmAudio.addEventListener('pause', updateBgmControls);
+
+toggleBgmButton.addEventListener('click', async ()=>{
+  if(bgmAudio.paused){
+    try{
+      await bgmAudio.play();
+    }catch(error){
+      console.error('Could not resume the background music:', error);
+      nowState.textContent = '音乐播放失败';
+    }
+  }else{
+    bgmAudio.pause();
+  }
+});
 
 /* 网页一加载就预加载随机一首 BGM，点开始时立刻能播 */
 function preloadTrack(t){
@@ -711,6 +743,11 @@ window.dogCameraBark = async function(){
   if(!holding) return false;
   window.setTimeout(()=>{ if(holding) endBark(); }, 650);
   return true;
+};
+
+window.dogCameraWiggle = function(axis){
+  if(holding || barkPlaying) return;
+  triggerWiggle(axis);
 };
 </script>
 <script type="module" src="app.js"></script>

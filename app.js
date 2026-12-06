@@ -13,6 +13,11 @@ let cameraRunning = false;
 let processingFrame = false;
 let mouthWasOpen = false;
 let lastBarkAt = 0;
+let headPoseSamples = [];
+let lastHeadWiggleAt = 0;
+
+const headGestureWindowMs = 900;
+const headGestureCooldownMs = 1000;
 
 function setCameraStatus(message, state = '') {
   cameraStatus.textContent = message;
@@ -54,6 +59,58 @@ function pointDistance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function measureRange(samples, key) {
+  const values = samples.map((sample) => sample[key]);
+  return Math.max(...values) - Math.min(...values);
+}
+
+function measureTravel(samples, key) {
+  return samples.slice(1).reduce((travel, sample, index) => {
+    return travel + Math.abs(sample[key] - samples[index][key]);
+  }, 0);
+}
+
+function detectHeadGesture(landmarks, now) {
+  const leftEye = landmarks[33];
+  const rightEye = landmarks[263];
+  const nose = landmarks[1];
+  const eyeWidth = pointDistance(leftEye, rightEye);
+  if (eyeWidth < 0.04) {
+    headPoseSamples = [];
+    return;
+  }
+
+  const eyeCenterX = (leftEye.x + rightEye.x) / 2;
+  const eyeCenterY = (leftEye.y + rightEye.y) / 2;
+  const pose = {
+    yaw: (nose.x - eyeCenterX) / eyeWidth,
+    pitch: (nose.y - eyeCenterY) / eyeWidth,
+    time: now
+  };
+  headPoseSamples = headPoseSamples.filter((sample) => now - sample.time <= headGestureWindowMs);
+  headPoseSamples.push(pose);
+
+  if (headPoseSamples.length < 6 || now - lastHeadWiggleAt < headGestureCooldownMs) return;
+
+  const yawRange = measureRange(headPoseSamples, 'yaw');
+  const pitchRange = measureRange(headPoseSamples, 'pitch');
+  const yawTravel = measureTravel(headPoseSamples, 'yaw');
+  const pitchTravel = measureTravel(headPoseSamples, 'pitch');
+  let axis;
+
+  if (yawRange >= 0.16 && yawTravel >= yawRange * 1.5 && yawRange > pitchRange * 1.1) {
+    axis = 'h';
+  } else if (pitchRange >= 0.14 && pitchTravel >= pitchRange * 1.5 && pitchRange > yawRange * 1.1) {
+    axis = 'v';
+  }
+
+  if (axis) {
+    lastHeadWiggleAt = now;
+    headPoseSamples = [pose];
+    window.dogCameraWiggle(axis);
+  }
+}
+
 function detectMouth() {
   if (!cameraRunning) return;
   if (cameraVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || processingFrame) {
@@ -68,6 +125,7 @@ function detectMouth() {
     if (!landmarks) {
       setCameraStatus('没有看到人脸，请看向镜头。');
       mouthWasOpen = false;
+      headPoseSamples = [];
     } else {
       const mouthGap = pointDistance(landmarks[13], landmarks[14]);
       const mouthWidth = pointDistance(landmarks[78], landmarks[308]);
@@ -75,7 +133,8 @@ function detectMouth() {
       const isMouthOpen = mouthWasOpen ? openingRatio > 0.13 : openingRatio > 0.2;
       const now = performance.now();
 
-      setCameraStatus(isMouthOpen ? '看到你张嘴啦，大狗跟着叫！' : '看着镜头，试着张大嘴巴。', 'ready');
+      detectHeadGesture(landmarks, now);
+      setCameraStatus(isMouthOpen ? '看到你张嘴啦，大狗跟着叫！' : '张嘴、点头或摇头试试。', 'ready');
       if (isMouthOpen && !mouthWasOpen && now - lastBarkAt > 850) {
         lastBarkAt = now;
         window.dogCameraBark().catch((error) => {
@@ -117,7 +176,7 @@ async function startCamera() {
     cameraRunning = true;
     cameraWidget.classList.add('is-live');
     cameraButton.textContent = '关闭摄像头';
-    setCameraStatus('摄像头已开启，张嘴试试。', 'ready');
+    setCameraStatus('摄像头已开启，张嘴或点头、摇头试试。', 'ready');
     window.requestAnimationFrame(detectMouth);
   } catch (error) {
     console.error('Could not start camera:', error);
@@ -137,6 +196,7 @@ async function startCamera() {
 function stopCamera(resetMessage = true) {
   cameraRunning = false;
   mouthWasOpen = false;
+  headPoseSamples = [];
   if (cameraStream) {
     cameraStream.getTracks().forEach((track) => track.stop());
     cameraStream = undefined;
