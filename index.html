@@ -1,158 +1,733 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f3e8" />
-    <meta name="description" content="张张嘴，让大狗跟着你一起叫。一个好玩的摄像头互动小玩具。" />
-    <title>大狗，跟我叫！</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-    <script type="module" src="app.js"></script>
-  </head>
-  <body>
-    <div class="page-shell">
-      <header class="topbar">
-        <a class="wordmark" href="#top" aria-label="大狗，跟我叫！首页">
-          <span class="wordmark-mark" aria-hidden="true">叫</span>
-          <span>大狗<span class="wordmark-comma">，</span>跟我叫！</span>
-        </a>
-        <div class="topbar-note"><span class="live-dot"></span> 一个会看你脸色的狗狗玩具</div>
-        <a class="topbar-link" href="#how-it-works">怎么玩 <span aria-hidden="true">↘</span></a>
-      </header>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="image" href="dog/大狗严肃.jpg">
+<link rel="preload" as="image" href="dog/大狗叫.jpg">
+<link rel="preload" as="image" href="dog/大狗摸头.jpg">
+<title>大狗，跟我叫！</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{color-scheme:light}
+  html,body{height:100%}
+  body{
+    min-height:100vh;
+    font-family:'PingFang SC','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 800px at 50% 28%, #fff7ec, #ffe3c4 58%, #ffd2a6);
+    display:flex;flex-direction:column;align-items:center;
+    overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #title{
+    margin-top:26px;
+    font-size:50px;font-weight:900;letter-spacing:8px;
+    color:#7a3f10;text-shadow:0 3px 0 rgba(0,0,0,.06);
+  }
+  #subtitle{margin-top:4px;font-size:14px;color:#a06a33;letter-spacing:3px;}
 
-      <main id="top">
-        <section class="intro" aria-labelledby="page-title">
-          <div class="intro-copy">
-            <p class="eyebrow"><span>CAMERA PET / 001</span><span class="eyebrow-line"></span><span>看见你啦</span></p>
-            <h1 id="page-title">你张嘴，<span>它就叫。</span></h1>
-            <p class="intro-description">对着镜头张张嘴，看看这只大狗能不能跟上你的节奏。</p>
-          </div>
-          <div class="intro-stamp" aria-label="纯属好玩，不必认真">
-            <span>JUST FOR</span>
-            <strong>叫</strong>
-            <span>FUN !</span>
-          </div>
-        </section>
+  /* ---- back to home ---- */
+  #backBtn{
+    position:fixed;top:18px;left:18px;z-index:60;
+    display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(8px);
+    border:1px solid rgba(122,63,16,.2);border-radius:999px;
+    padding:8px 16px;font-size:14px;color:#7a3f10;text-decoration:none;
+    box-shadow:0 4px 12px rgba(122,63,16,.12);
+  }
+  #backBtn:hover{background:#ffe3c4}
 
-        <section class="playground" aria-label="大狗互动区">
-          <div class="dog-stage" id="dog-stage">
-            <div class="stage-topline"><span>大狗观察中</span><span class="stage-index">NO. 01 — GOOD BOY</span></div>
-            <div class="stage-sun" aria-hidden="true"></div>
-            <div class="stage-star stage-star-one" aria-hidden="true">✳</div>
-            <div class="stage-star stage-star-two" aria-hidden="true">✦</div>
-            <div class="speech-bubble" id="speech-bubble" aria-live="polite">嚼！</div>
-            <div class="dog-wrap" id="dog-wrap">
-              <svg class="dog-art" viewBox="0 0 560 510" role="img" aria-labelledby="dog-title dog-description">
-                <title id="dog-title">一只准备叫的大狗</title>
-                <desc id="dog-description">棕色 floppy 耳朵、圆圆眼睛和粉色舌头的大狗插画</desc>
-                <defs>
-                  <filter id="dog-shadow" x="-30%" y="-20%" width="160%" height="160%">
-                    <feDropShadow dx="0" dy="16" stdDeviation="13" flood-color="#153c35" flood-opacity=".2" />
-                  </filter>
-                </defs>
-                <g class="dog-tail" transform-origin="445px 379px">
-                  <path d="M424 373 C476 343 485 381 462 402 C450 414 435 405 438 393" fill="none" stroke="#a84e31" stroke-width="27" stroke-linecap="round" />
-                  <path d="M424 373 C476 343 485 381 462 402" fill="none" stroke="#d98650" stroke-width="12" stroke-linecap="round" />
-                </g>
-                <g filter="url(#dog-shadow)">
-                  <ellipse cx="282" cy="376" rx="151" ry="130" fill="#d88953" />
-                  <ellipse cx="282" cy="398" rx="94" ry="109" fill="#f5d5a4" />
-                  <path d="M184 363 C153 392 158 438 189 453 C211 463 231 444 225 425 C219 406 201 398 192 412" fill="#c97347" />
-                  <path d="M371 364 C401 391 399 434 372 452 C349 467 328 445 336 425 C343 407 361 400 371 414" fill="#c97347" />
-                  <ellipse cx="197" cy="206" rx="68" ry="111" transform="rotate(16 197 206)" fill="#a94e32" />
-                  <ellipse cx="363" cy="206" rx="68" ry="111" transform="rotate(-16 363 206)" fill="#a94e32" />
-                  <ellipse cx="201" cy="211" rx="36" ry="72" transform="rotate(16 201 211)" fill="#d68155" />
-                  <ellipse cx="359" cy="211" rx="36" ry="72" transform="rotate(-16 359 211)" fill="#d68155" />
-                  <path d="M177 159 C199 90 363 84 389 164 C407 220 393 300 358 339 C337 362 310 374 282 374 C254 374 225 362 204 339 C169 300 157 216 177 159Z" fill="#d88953" />
-                  <path d="M190 169 C210 119 346 111 375 166 C386 188 387 213 379 231 C365 262 340 250 318 235 C297 220 266 220 244 235 C219 251 195 262 183 232 C176 213 180 187 190 169Z" fill="#efb77a" />
-                  <ellipse cx="236" cy="218" rx="16" ry="20" fill="#332921" />
-                  <ellipse cx="328" cy="218" rx="16" ry="20" fill="#332921" />
-                  <circle cx="241" cy="211" r="5" fill="#fff5dd" />
-                  <circle cx="333" cy="211" r="5" fill="#fff5dd" />
-                  <ellipse cx="282" cy="271" rx="69" ry="53" fill="#f3d8ae" />
-                  <ellipse cx="282" cy="249" rx="28" ry="20" fill="#332921" />
-                  <path d="M282 262 C281 278 268 281 258 277 M282 262 C283 278 296 281 306 277" fill="none" stroke="#704332" stroke-width="5" stroke-linecap="round" />
-                  <g class="dog-mouth">
-                    <path d="M245 271 C249 296 263 309 282 309 C301 309 315 296 319 271 C310 278 298 281 282 281 C266 281 254 278 245 271Z" fill="#452322" />
-                    <path d="M258 290 Q282 299 306 290 L303 300 Q282 309 261 300Z" fill="#fff1d7" />
-                    <ellipse class="dog-tongue" cx="282" cy="304" rx="16" ry="18" fill="#ec7481" />
-                    <path d="M282 298 L282 313" stroke="#bd4d63" stroke-width="2.5" stroke-linecap="round" />
-                  </g>
-                  <path d="M220 168 Q236 159 250 167 M314 167 Q329 159 344 168" fill="none" stroke="#a85d3c" stroke-width="8" stroke-linecap="round" />
-                  <path d="M225 330 Q238 341 249 333 M316 333 Q328 341 340 330" fill="none" stroke="#c67250" stroke-width="5" stroke-linecap="round" />
-                </g>
-              </svg>
-              <div class="dog-ground" aria-hidden="true"></div>
-            </div>
-            <div class="stage-caption"><span class="caption-paw" aria-hidden="true">✳</span><span id="stage-caption-text">大狗大狗嚼嚼嚼</span><span class="caption-paw" aria-hidden="true">✳</span></div>
-          </div>
+  /* ---- now playing pill ---- */
+  #nowPill{
+    margin-top:20px;display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,.78);backdrop-filter:blur(8px);
+    border:1px solid rgba(122,63,16,.18);border-radius:999px;
+    padding:8px 16px;box-shadow:0 6px 18px rgba(122,63,16,.12);
+    font-size:14px;color:#7a3f10;
+  }
+  #nowPill.hidden{display:none}
+  #nowIcon{font-size:18px}
+  #nowState{font-weight:700}
+  #nowPill.ducked #nowState{color:#b9770e}
+  #nowLink{color:#1f6fd6;text-decoration:none;font-weight:600;border-bottom:1px dashed rgba(31,111,214,.5)}
+  #nowLink:hover{color:#0f4fb0}
+  #skipBtn{
+    margin-left:4px;border:1px solid rgba(122,63,16,.3);background:#fff;
+    color:#7a3f10;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;
+  }
+  #skipBtn:hover{background:#ffe3c4}
 
-          <aside class="control-panel" aria-label="摄像头与声音设置">
-            <div class="panel-heading">
-              <div>
-                <p class="panel-kicker">YOUR TURN</p>
-                <h2>轮到你啦</h2>
-              </div>
-              <span class="panel-number">01 / 03</span>
-            </div>
+  /* ---- camera interaction ---- */
+  #cameraWidget{
+    position:fixed;top:78px;right:18px;z-index:20;width:210px;padding:10px;
+    background:rgba(255,255,255,.9);border:1px solid rgba(122,63,16,.18);
+    border-radius:16px;box-shadow:0 8px 24px rgba(122,63,16,.16);
+  }
+  #cameraVideo{display:none;width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);border-radius:10px;background:#f4eadf}
+  #cameraWidget.is-live #cameraVideo{display:block}
+  #cameraStatus{margin:8px 0;color:#8a5a24;font-size:11px;line-height:1.5}
+  #cameraStatus[data-state="ready"]{color:#34794e}
+  #cameraStatus[data-state="error"]{color:#b6442b}
+  #cameraButton{
+    width:100%;padding:9px 10px;border:0;border-radius:999px;cursor:pointer;
+    color:#fff;background:linear-gradient(135deg,#f59e0b,#e07a1f);font-weight:700;
+  }
+  #cameraButton:disabled{opacity:.65;cursor:wait}
+  #cameraPrivacy{margin:7px 0 0;color:#a06a33;font-size:9px;text-align:center}
 
-            <div class="camera-preview" id="camera-preview">
-              <video id="camera-video" autoplay muted playsinline aria-label="摄像头画面"></video>
-              <div class="camera-placeholder" id="camera-placeholder">
-                <span class="camera-icon" aria-hidden="true">
-                  <svg viewBox="0 0 48 40" fill="none"><rect x="2" y="7" width="31" height="27" rx="6" stroke="currentColor" stroke-width="2.5"/><path d="m34 16 11-7v23l-11-7V16Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="20.5" r="6" stroke="currentColor" stroke-width="2.5"/></svg>
-                </span>
-                <span>镜头还没准备好</span>
-              </div>
-              <span class="camera-live" id="camera-live"><i></i> LIVE</span>
-              <span class="face-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            </div>
+  /* ---- stage ---- */
+  #stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:24px}
+  #hitZone{
+    position:relative;padding:90px 130px;
+    border:2px dashed rgba(122,63,16,.30);border-radius:44px;
+    cursor:pointer;
+    touch-action:none;-webkit-tap-highlight-color:transparent;
+  }
+  #hitZone::after{
+    content:'互动区 · 鼠标在图片周围更大范围也能触发';
+    position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+    font-size:12px;color:#a06a33;background:rgba(255,255,255,.65);
+    padding:2px 10px;border-radius:8px;white-space:nowrap;
+  }
+  #vWrap{will-change:transform;perspective:800px}
+  #dog{
+    display:block;width:min(44vmin,430px);height:auto;
+    border-radius:18px;box-shadow:0 20px 55px rgba(122,63,16,.38);
+    pointer-events:none;transform-style:preserve-3d;will-change:transform;
+  }
 
-            <div class="camera-status" aria-live="polite">
-              <span class="status-mark" id="status-mark"></span>
-              <span id="camera-status-text">还没有开启摄像头</span>
-            </div>
+  @keyframes wiggleY{
+    0%{transform:rotateY(0)}
+    15%{transform:rotateY(-28deg)}
+    35%{transform:rotateY(20deg)}
+    55%{transform:rotateY(-13deg)}
+    75%{transform:rotateY(7deg)}
+    100%{transform:rotateY(0)}
+  }
+  #dog.anim-h{animation:wiggleY .34s ease-in-out 3;transform-origin:center}
 
-            <button class="camera-button" id="camera-button" type="button">
-              <span class="button-icon" aria-hidden="true">◉</span>
-              <span id="camera-button-label">开启摄像头</span>
-              <span class="button-arrow" aria-hidden="true">↗</span>
-            </button>
+  @keyframes wiggleX{
+    0%{transform:translateY(0)}
+    15%{transform:translateY(-20px)}
+    35%{transform:translateY(15px)}
+    55%{transform:translateY(-10px)}
+    75%{transform:translateY(5px)}
+    100%{transform:translateY(0)}
+  }
+  #vWrap.anim-v{animation:wiggleX .34s ease-in-out 3}
 
-            <div class="divider"><span>或者先试试看</span></div>
+  /* 地动山摇 + 持续放大 */
+  @keyframes quake{
+    0%{transform:translate(0,0) rotate(0)}
+    20%{transform:translate(-7px,4px) rotate(-.6deg)}
+    40%{transform:translate(6px,-5px) rotate(.5deg)}
+    60%{transform:translate(-5px,-3px) rotate(-.4deg)}
+    80%{transform:translate(4px,5px) rotate(.4deg)}
+    100%{transform:translate(0,0) rotate(0)}
+  }
+  #hitZone.shake{animation:quake .26s linear infinite}
+  @keyframes quakeSoft{
+    0%{transform:translate(0,0)}
+    25%{transform:translate(-2px,1px)}
+    50%{transform:translate(2px,-1px)}
+    75%{transform:translate(-1px,2px)}
+    100%{transform:translate(0,0)}
+  }
+  body.page-shake{animation:quakeSoft .45s linear infinite}
+  @keyframes zoomIn{from{transform:scale(1)}to{transform:scale(1.3)}}
+  #dog.zooming{animation:zoomIn var(--zoom-dur,3s) linear forwards}
 
-            <button class="bark-button" id="bark-button" type="button">
-              <span class="bark-button-word">让它叫一声</span>
-              <span class="bark-key" aria-hidden="true">SPACE</span>
-            </button>
+  /* ---- hints ---- */
+  #hints{
+    padding:14px 20px 18px;display:flex;gap:26px;flex-wrap:wrap;justify-content:center;
+    font-size:14px;color:#8a5a24;
+  }
+  #foot{
+    padding-bottom:10px;font-size:12px;color:#b08a5a;text-align:center;
+    padding-left:16px;padding-right:16px;
+  }
 
-            <div class="sound-row">
-              <label for="volume">叫声音量</label>
-              <output id="volume-value" for="volume">70%</output>
-            </div>
-            <input id="volume" class="volume-slider" type="range" min="0" max="100" value="70" aria-label="叫声音量" />
+  /* ---- start overlay ---- */
+  #overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(255,247,236,.82);backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;
+  }
+  #overlay.hidden{display:none}
+  .card{
+    text-align:center;background:#fff;border-radius:28px;padding:46px 60px;
+    box-shadow:0 24px 70px rgba(122,63,16,.25);
+  }
+  .card .big{font-size:84px;line-height:1}
+  .card h1{margin-top:18px;font-size:40px;letter-spacing:8px;color:#7a3f10}
+  .card p{margin-top:10px;font-size:14px;color:#a06a33;letter-spacing:1px}
+  #startBtn{
+    margin-top:26px;font-size:20px;font-weight:800;letter-spacing:4px;
+    padding:14px 44px;border:none;border-radius:999px;cursor:pointer;
+    color:#fff;background:linear-gradient(135deg,#f59e0b,#e07a1f);
+    box-shadow:0 10px 26px rgba(224,122,31,.4);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  #startBtn:hover{filter:brightness(1.06)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
-            <p class="privacy-note"><span aria-hidden="true">⌑</span> 画面只在你的浏览器里处理，不会上传。</p>
-          </aside>
-        </section>
+  @media (max-width:640px){
+    #title{font-size:34px;letter-spacing:4px}
+    #dog{width:min(70vmin,330px)}
+    #hitZone{padding:70px 40px}
+    #hints{flex-direction:column;gap:8px;align-items:center}
+    #cameraWidget{top:auto;right:8px;bottom:48px;width:160px;padding:8px}
+    #cameraStatus{font-size:10px}
+    #cameraPrivacy{display:none}
+  }
+</style>
+</head>
+<body>
 
-        <section class="how-section" id="how-it-works" aria-labelledby="how-title">
-          <div class="how-heading">
-            <p class="eyebrow"><span>THREE LITTLE STEPS</span><span class="eyebrow-line"></span><span>就这么简单</span></p>
-            <h2 id="how-title">叫醒大狗，只要三步。</h2>
-          </div>
-          <div class="steps">
-            <article class="step"><span class="step-number">01</span><span class="step-symbol">◎</span><h3>打开镜头</h3><p>允许浏览器使用摄像头，画面只留在你的设备里。</p></article>
-            <article class="step"><span class="step-number">02</span><span class="step-symbol step-mouth">◡</span><h3>张大嘴巴</h3><p>站在镜头前，张嘴、闭嘴，尽情发挥你的狼性。</p></article>
-            <article class="step"><span class="step-number">03</span><span class="step-symbol step-spark">✳</span><h3>听它回应</h3><p>大狗看见你张嘴，就会跟着张嘴并嚼嚼嚼。</p></article>
-          </div>
-        </section>
-      </main>
+  <a id="backBtn" href="#title">↑ 回到大狗</a>
 
-      <footer class="footer"><span>MADE FOR A LITTLE LAUGH</span><span>大狗今日心情：<strong id="mood-text">等你来玩 · 自动部署正常</strong></span><span>音量记得开小一点 :)</span></footer>
+  <h1 id="title">大狗叫叫叫</h1>
+  <div id="subtitle">按住叫叫叫 · 左右/上下晃动手感互动</div>
+
+  <aside id="cameraWidget" aria-label="摄像头互动">
+    <video id="cameraVideo" autoplay muted playsinline aria-label="摄像头预览"></video>
+    <p id="cameraStatus" aria-live="polite">打开摄像头，张嘴让大狗跟你一起叫</p>
+    <button id="cameraButton" type="button">开启摄像头互动</button>
+    <p id="cameraPrivacy">画面只在浏览器本地识别，不会上传</p>
+  </aside>
+
+  <div id="nowPill" class="hidden">
+    <span id="nowIcon">♪</span>
+    <span id="nowLabel">正在播放</span>
+    <span id="nowState">▶</span>
+    <a id="nowLink" href="#" target="_blank" rel="noopener"></a>
+    <button id="skipBtn" title="随机切到下一首">跳过</button>
+  </div>
+
+  <div id="stage">
+    <div id="hitZone">
+      <div id="vWrap">
+        <img id="dog" src="dog/大狗笑.jpg" alt="大狗" draggable="false" fetchpriority="high" decoding="async">
+      </div>
     </div>
-  </body>
+  </div>
+
+  <div id="hints">
+    <span>👆 按住 = 严肃 + 叫叫叫，松手持续叫</span>
+    <span>⇄ 左右晃 = 摸头</span>
+    <span>⇅ 上下晃 = 摸头</span>
+  </div>
+  <div id="foot">BGM / 叫声素材来自大狗原网页 · MP3 音乐本地播放</div>
+
+  <div id="overlay">
+    <div class="card">
+      <div class="big">🐶</div>
+      <h1>大狗叫叫叫</h1>
+      <p>有声互动 · 点击开始，再开启摄像头张嘴叫</p>
+      <button id="startBtn">点我开始</button>
+    </div>
+  </div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * 配置区：BGM / 音效素材路径（相对 dog/ 目录）。资源经 jsDelivr CDN 加速，
+ * CDN 失败时自动回退到本地文件；音效缺失时回退到浏览器程序合成。
+ * ===================================================================== */
+const CDN_BASE = 'https://cdn.jsdelivr.net/gh/TayLin99/TayLin99.github.io@main/dog';
+function cdn(rel){ return CDN_BASE + '/' + rel.split('/').map(encodeURIComponent).join('/'); }
+
+const TRACKS = [
+  {name:'欸？大狗！',           link:'https://b23.tv/Eh56pbP', url:'bgm/欸？大狗！.mp3'},
+  {name:'我的悲伤是狗叫的',     link:'https://b23.tv/fYywQYs', url:'bgm/我的悲伤是狗叫的.mp3'},
+  {name:'叫SET! 1小时纯享版',   link:'https://b23.tv/wmWhGzs', url:'bgm/叫SET!.mp3'},
+  {name:'🐶 叫 香 🐶',          link:'https://b23.tv/9vIHLdV', url:'bgm/🐶叫香🐶.mp3'},
+  {name:'疯一样的大狗',         link:'https://b23.tv/zbouIAM', url:'bgm/疯一样的大狗.mp3'},
+];
+/* 音效路径（相对 dog/ 目录） */
+const SFX_DOG_URL  = 'sfx/大狗.mp3';  // 音效1：大狗
+const SFX_BARK_URL = 'sfx/叫.mp3';    // 音效2：叫
+
+/* ---------- 交互参数 ---------- */
+const START_RATE = 0.5;        // 长按起始音调：-1 八度（即 0.5x）
+const MAX_RATE   = 5;        // 长按最高音调
+const RATE_STEP  = 0.1;        // 每次升调幅度（速度 0.1x）
+const RATE_STEP_MS = 350;      // 升调间隔 ms
+const WIGGLE_THR = 70;         // 判定为“来回晃”所需的累计位移 px
+const WIGGLE_COOLDOWN = 1400;  // 一次摸头动画后的冷却 ms
+const HOLD_DELAY = 160;        // 触摸长按判定：按住这么久才开始叫
+const HOLD_MOVE_THRESHOLD = 12;// 触摸移动超过该像素即视为“想摸头”而非“想叫”
+const BGM_VOLUME = 0.75;        // BGM 正常音量
+const BGM_DUCK_VOLUME = 0.1;    // 音效（大狗/叫）触发时 BGM 压低到的音量
+
+/* ---------- DOM ---------- */
+const dogImg   = document.getElementById('dog');
+const vWrap    = document.getElementById('vWrap');
+const hitZone  = document.getElementById('hitZone');
+const overlay  = document.getElementById('overlay');
+const nowPill  = document.getElementById('nowPill');
+const nowState = document.getElementById('nowState');
+const nowLink  = document.getElementById('nowLink');
+const skipBtn  = document.getElementById('skipBtn');
+const cameraWidget = document.getElementById('cameraWidget');
+const cameraVideo = document.getElementById('cameraVideo');
+const cameraButton = document.getElementById('cameraButton');
+const cameraStatus = document.getElementById('cameraStatus');
+
+const IMG = { serious:'大狗严肃.jpg', smile:'大狗笑.jpg', pet:'大狗摸头.jpg', bark:'大狗叫.jpg' };
+function imgSrc(key){ return `dog/${IMG[key]}`; }
+Object.values(IMG).forEach(rel=>{ const im=new Image(); im.src=`dog/${rel}`; });
+
+/* ---------- 全局状态 ---------- */
+let actx=null, started=false;
+let holding=false, barkPlaying=false, holdStart=0;
+let woofSrc=null, woofGain=null, barkSrc=null, rateTimer=null;
+let rate=START_RATE, trackIndex=-1;
+let woofBuf=null, barkBuf=null;
+let mouseInside=false, lastX=0, lastY=0, wasOverDog=false;
+let hCur=0,vCur=0,hRight=false,hLeft=false,vUp=false,vDown=false;
+let hAnimUntil=0,vAnimUntil=0;
+let touchId=null, tStartX=0, tStartY=0, tLastX=0, tLastY=0, tMoved=false, holdTimer=null;
+let breatheTimer=null, breatheAnim=null;
+
+const bgmAudio = new Audio();
+bgmAudio.volume = BGM_VOLUME;
+
+/* =====================================================================
+ * 音效合成（本地音效文件无法加载时的备用方案）
+ * ===================================================================== */
+
+/* 音效1：大狗（低沉“嗷呜”低吼） */
+function renderWoof(sr){
+  const dur=0.38, n=Math.floor(dur*sr), out=new Float32Array(n);
+  let ph=0, phN=0;
+  for(let i=0;i<n;i++){
+    const t=i/sr;
+    const f=360*Math.pow(130/360, t/dur);
+    ph=(ph+2*Math.PI*f/sr)%(2*Math.PI);
+    let saw=0; for(let h=1;h<=6;h++) saw+=Math.sin(h*ph)/h;
+    phN=(phN+123457)%65536; const noise=(phN/32768)-1;
+    const env=Math.min(1,t/0.015)*Math.pow(1-t/dur,1.6);
+    const lp=0.5+0.5*Math.min(1,(900-600*t/dur)/900);
+    out[i]=(saw*0.55+noise*0.5)*env*lp;
+  }
+  return out;
+}
+
+/* 音效2：叫（持续的长叫，音调有明显高低起伏，整段可无缝循环填满时长） */
+function renderHowl(sr){
+  const L=3.0, seam=0.06;                 // 3 秒一段，内含多次大起伏
+  const phraseLen=Math.floor(L*sr), seamN=Math.floor(seam*sr);
+  const totalLen=phraseLen+seamN;
+  const R=new Float32Array(totalLen);
+  const period=1.5;                       // 起伏周期（s）
+  let ph=0, noisePh=12345, lp=0;
+  for(let i=0;i<totalLen;i++){
+    const t=i/sr;
+    const lfo=Math.sin(2*Math.PI*t/period);
+    const f=300*Math.pow(2, 1.1*lfo);     // 基频在约 143Hz ~ 642Hz 之间大幅摆动
+    const vib=1+0.03*Math.sin(2*Math.PI*5.5*t+1.3); // 轻微颤音更像“叫”
+    const ff=f*vib;
+    ph=(ph+2*Math.PI*ff/sr)%(2*Math.PI);
+    let saw=0; for(let h=1;h<=5;h++) saw+=Math.sin(h*ph)/h;
+    const square=Math.sin(ph)>0?0.5:-0.5;
+    noisePh=(noisePh+918273)%65536; const noise=(noisePh/32768)-1;
+    const cut=Math.min(0.92,(ff*2.6)/sr); // 低通截止跟随基频，声音更圆润像人声
+    lp += cut*((saw+square)-lp);
+    const env=Math.min(1,t/0.05);         // 起始 50ms 淡入防爆音
+    R[i]=(lp*0.5+noise*0.05)*env;
+  }
+  // 无缝循环：把段尾接续交叉渐变到段头，loop 时无爆点
+  const B=new Float32Array(phraseLen);
+  for(let i=0;i<phraseLen;i++){
+    if(i<seamN){
+      const a=i/seamN;
+      B[i]=R[i]*a + R[phraseLen+i]*(1-a);
+    }else{
+      B[i]=R[i];
+    }
+  }
+  let peak=0; for(const v of B) peak=Math.max(peak,Math.abs(v));
+  if(peak>0){ const g=0.85/peak; for(let i=0;i<B.length;i++) B[i]*=g; }
+  return B;
+}
+
+/* ---------- 长按呼吸（跟「音效-大狗」速度同步） ---------- */
+function startBreathing(){
+  stopBreathing();
+  const tick=()=>{
+    const dur=Math.max(150, Math.min(2500, 600/rate));
+    breatheAnim=dogImg.animate(
+      [{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(1)'}],
+      {duration:dur, easing:'ease-in-out'}
+    );
+    breatheTimer=setTimeout(tick, dur);
+  };
+  tick();
+}
+function stopBreathing(){
+  clearTimeout(breatheTimer);
+  if(breatheAnim){ try{ breatheAnim.cancel(); }catch(e){} breatheAnim=null; }
+}
+
+/* ---------- 叫的时候：地动山摇 + 持续放大 ---------- */
+function startShake(){
+  hitZone.classList.add('shake');
+  document.body.classList.add('page-shake');
+}
+function stopShake(){
+  hitZone.classList.remove('shake');
+  document.body.classList.remove('page-shake');
+}
+function startZoom(durSec){
+  dogImg.classList.remove('zooming');
+  void dogImg.offsetWidth;
+  dogImg.style.setProperty('--zoom-dur', durSec+'s');
+  dogImg.classList.add('zooming');
+}
+function stopZoom(){
+  dogImg.classList.remove('zooming');
+}
+
+function finishBark(){
+  if(!barkPlaying) return;
+  barkPlaying=false;
+  stopShake(); stopZoom();
+  refreshDog();
+  bgmAudio.volume = BGM_VOLUME;
+  nowState.textContent='▶ 播放中';
+  nowPill.classList.remove('ducked');
+}
+
+function bufferFromSamples(actx,samples){
+  const buf=actx.createBuffer(1,samples.length,actx.sampleRate);
+  buf.getChannelData(0).set(samples);
+  return buf;
+}
+
+/* 加载音效：先走 CDN，失败回退本地，再失败返回 null（由调用方回退合成） */
+async function loadSfx(rel){
+  if(!rel) return null;
+  for(const url of [cdn(rel), `dog/${rel}`]){
+    try{
+      const r=await fetch(url);
+      if(!r.ok) continue;
+      return await actx.decodeAudioData(await r.arrayBuffer());
+    }catch(e){}
+  }
+  return null;
+}
+
+/* =====================================================================
+ * 播放器：BGM 队列 + 现在播放 UI
+ * ===================================================================== */
+function pickNext(){
+  const others=TRACKS.filter((_,i)=>i!==trackIndex);
+  return others[Math.floor(Math.random()*others.length)];
+}
+
+function trackSrc(t){
+  return (t.url && !t.cdnFailed) ? cdn(t.url) : `dog/${t.url}`;
+}
+let currentUrl = null;
+
+async function playTrack(t){
+  trackIndex = TRACKS.indexOf(t);
+  const src = trackSrc(t);
+  if(src !== currentUrl){ bgmAudio.src = src; currentUrl = src; }
+  nowLink.textContent = t.name;
+  nowLink.href = t.link;
+  nowState.textContent = '▶ 播放中';
+  nowPill.classList.remove('ducked');
+  nowPill.classList.remove('hidden');
+  try{
+    await bgmAudio.play();
+  }catch(error){
+    console.warn('Could not play the music file; trying a local copy.', error);
+    if(t.url && !t.cdnFailed){
+      t.cdnFailed = true;
+      const localSrc = trackSrc(t);
+      bgmAudio.src = localSrc;
+      currentUrl = localSrc;
+      bgmAudio.load();
+      try{
+        await bgmAudio.play();
+        return;
+      }catch(localError){
+        console.error('Could not play the local music file.', localError);
+      }
+    }
+    nowState.textContent = '音乐播放失败';
+  }
+}
+
+/* 网页一加载就预加载随机一首 BGM，点开始时立刻能播 */
+function preloadTrack(t){
+  if(!t || !t.url) return t;
+  trackIndex = TRACKS.indexOf(t);
+  const src = trackSrc(t);
+  bgmAudio.src = src;
+  currentUrl = src;
+  bgmAudio.load();
+  return t;
+}
+
+bgmAudio.addEventListener('ended', ()=>{ if(started) playTrack(pickNext()); });
+
+const firstTrack = preloadTrack(pickNext());
+
+async function startExperience(){
+  if(started) return;
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  await actx.resume().catch(()=>{});
+  woofBuf = await loadSfx(SFX_DOG_URL);
+  if(!woofBuf) woofBuf = bufferFromSamples(actx, renderWoof(actx.sampleRate));
+  barkBuf = await loadSfx(SFX_BARK_URL);
+  if(!barkBuf) barkBuf = bufferFromSamples(actx, renderHowl(actx.sampleRate));
+  started=true;
+  overlay.classList.add('hidden');
+  playTrack(firstTrack);
+}
+
+overlay.addEventListener('click', ()=>{ startExperience(); });
+
+skipBtn.addEventListener('click', ()=>{ if(started && !holding && !barkPlaying) playTrack(pickNext()); });
+
+/* =====================================================================
+ * 图片状态机 + 摸头互动
+ * ===================================================================== */
+function refreshDog(){
+  let key;
+  if(barkPlaying)                 key='bark';
+  else if(holding)                key='serious';
+  else if(dogImg.classList.contains('anim-h') || vWrap.classList.contains('anim-v')) key='pet';
+  else if(mouseInside)            key='serious';
+  else                            key='smile';
+  const src=imgSrc(key);
+  const full=new URL(src, location.href).href;
+  if(dogImg.src!==full) dogImg.src=src;
+}
+
+function triggerWiggle(axis){
+  if(axis==='h'){
+    dogImg.classList.remove('anim-h');
+    void dogImg.offsetWidth;
+    dogImg.classList.add('anim-h');
+  }else{
+    vWrap.classList.remove('anim-v');
+    void vWrap.offsetWidth;
+    vWrap.classList.add('anim-v');
+  }
+  refreshDog();
+}
+
+dogImg.addEventListener('animationend', ()=>{ dogImg.classList.remove('anim-h'); refreshDog(); });
+vWrap.addEventListener('animationend', ()=>{ vWrap.classList.remove('anim-v'); refreshDog(); });
+dogImg.addEventListener('dragstart', e=>e.preventDefault());
+dogImg.addEventListener('error', ()=>{
+  console.error('Could not load dog image:', dogImg.src);
+});
+
+function overDog(x,y){
+  const r=dogImg.getBoundingClientRect();
+  return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom;
+}
+function resetWiggle(){ hCur=0; vCur=0; hRight=hLeft=vUp=vDown=false; }
+function applyWiggle(dx, dy){
+  hCur+=dx; vCur+=dy;
+  if(hCur> WIGGLE_THR){ hRight=true; hCur= WIGGLE_THR; }
+  if(hCur<-WIGGLE_THR){ hLeft =true; hCur=-WIGGLE_THR; }
+  if(vCur> WIGGLE_THR){ vDown =true; vCur= WIGGLE_THR; }
+  if(vCur<-WIGGLE_THR){ vUp   =true; vCur=-WIGGLE_THR; }
+  const now=performance.now();
+  if(hRight&&hLeft&&now>hAnimUntil){
+    hRight=hLeft=false; hCur=0; hAnimUntil=now+WIGGLE_COOLDOWN;
+    triggerWiggle('h');
+  }else if(vUp&&vDown&&now>vAnimUntil){
+    vUp=vDown=false; vCur=0; vAnimUntil=now+WIGGLE_COOLDOWN;
+    triggerWiggle('v');
+  }
+}
+
+hitZone.addEventListener('mouseenter', e=>{
+  if(touchId!==null) return;
+  mouseInside=true; lastX=e.clientX; lastY=e.clientY; wasOverDog=overDog(e.clientX,e.clientY); refreshDog();
+});
+hitZone.addEventListener('mouseleave', ()=>{
+  if(touchId!==null) return;
+  mouseInside=false; wasOverDog=false;
+  resetWiggle();
+  refreshDog();
+});
+hitZone.addEventListener('mousemove', e=>{
+  if(touchId!==null) return;
+  if(holding){ lastX=e.clientX; lastY=e.clientY; wasOverDog=false; return; }
+  /* 摸头统计：只有鼠标真正移到大狗图上才开始累计，避免把互动区里的移动也算进去 */
+  const od=overDog(e.clientX,e.clientY);
+  if(!od){ wasOverDog=false; lastX=e.clientX; lastY=e.clientY; return; }
+  if(!wasOverDog){ wasOverDog=true; lastX=e.clientX; lastY=e.clientY; return; }
+  const dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+  applyWiggle(dx, dy);
+});
+
+/* =====================================================================
+ * 按住叫叫叫（音调/速度爬升 + 松手叫声，时长 = 按住时长）
+ * ===================================================================== */
+async function startBark(){
+  await ensureStarted();
+  if(holding) return;
+  if(barkSrc){ try{ barkSrc.onended=null; barkSrc.stop(); }catch(e){} barkSrc=null; }
+  barkPlaying=false;
+  stopShake(); stopZoom();
+  dogImg.classList.remove('anim-h'); vWrap.classList.remove('anim-v');
+  holding=true; holdStart=performance.now();
+  bgmAudio.volume = BGM_DUCK_VOLUME;
+  nowState.textContent='🔉 小声';
+  nowPill.classList.add('ducked');
+  rate=START_RATE;
+
+  if(woofBuf){  // 有音频缓冲（真实素材或旧占位合成）
+    woofSrc=actx.createBufferSource(); woofSrc.buffer=woofBuf; woofSrc.loop=true;
+    woofGain=actx.createGain(); woofGain.gain.value=0.5;
+    woofSrc.connect(woofGain); woofGain.connect(actx.destination);
+    woofSrc.playbackRate.value=rate;
+    woofSrc.start();
+  }
+
+  rateTimer=setInterval(()=>{
+    rate=Math.min(MAX_RATE, rate+RATE_STEP);
+    if(woofSrc) woofSrc.playbackRate.value=rate;
+  }, RATE_STEP_MS);
+  startBreathing();
+  refreshDog();
+}
+
+function endBark(){
+  if(!holding) return;
+  holding=false;
+  clearInterval(rateTimer);
+  const holdMs=performance.now()-holdStart;
+  const barkDur=Math.max(0.3, Math.min(20, holdMs/1000));
+
+  if(woofSrc){  // Web Audio 版「大狗」低吼（真实素材/旧占位）
+    const oldWoof=woofSrc, oldWoofGain=woofGain;
+    if(oldWoofGain){
+      const t=actx.currentTime;
+      oldWoofGain.gain.cancelScheduledValues(t);
+      oldWoofGain.gain.setValueAtTime(Math.max(0.0001,oldWoofGain.gain.value), t);
+      oldWoofGain.gain.exponentialRampToValueAtTime(0.001, t+0.04);
+    }
+    setTimeout(()=>{
+      try{ oldWoof.stop(); }catch(e){}
+      if(woofSrc===oldWoof) woofSrc=null;
+      if(woofGain===oldWoofGain) woofGain=null;
+    }, 90);
+  }
+
+  barkPlaying=true;
+  if(barkBuf){  // 有音频缓冲 → Web Audio 循环填满时长
+    barkSrc=actx.createBufferSource(); barkSrc.buffer=barkBuf; barkSrc.loop=true;
+    barkSrc.playbackRate.value=Math.max(0.5, rate);
+    const bg=actx.createGain();
+    barkSrc.connect(bg); bg.connect(actx.destination);
+    barkSrc.start();
+    const t=actx.currentTime, endT=t+barkDur;
+    bg.gain.setValueAtTime(0.0001,t);
+    bg.gain.linearRampToValueAtTime(0.7, t+0.03);
+    bg.gain.setValueAtTime(0.7, Math.max(t+0.03, endT-0.15));
+    bg.gain.linearRampToValueAtTime(0.0001, endT);
+    barkSrc.stop(endT+0.05);
+    barkSrc.onended=()=>{ barkSrc=null; finishBark(); };
+  }else{
+    finishBark();
+  }
+
+  stopBreathing();
+  startZoom(barkDur);
+  startShake();
+  refreshDog();
+}
+
+function ensureStarted(){
+  if(started) return Promise.resolve();
+  return startExperience();
+}
+
+hitZone.addEventListener('mousedown', e=>{
+  if(touchId!==null) return;
+  if(e.button!==0) return;
+  e.preventDefault();
+  startBark();
+});
+window.addEventListener('mouseup', e=>{ if(touchId===null && e.button===0) endBark(); });
+
+/* =====================================================================
+ * 触屏支持：长按 = 叫叫叫；左右/上下滑动 = 摸头（与鼠标逻辑共用 applyWiggle）
+ * ===================================================================== */
+function findTouch(e, id){
+  const lists = [e.touches, e.changedTouches];
+  for(let k=0;k<lists.length;k++){
+    const list = lists[k];
+    if(!list) continue;
+    for(let i=0;i<list.length;i++) if(list[i].identifier===id) return list[i];
+  }
+  return null;
+}
+
+hitZone.addEventListener('touchstart', e=>{
+  if(touchId!==null) return;               // 只跟踪第一根手指
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  if(!t) return;
+  touchId = t.identifier;
+  tStartX = tLastX = t.clientX;
+  tStartY = tLastY = t.clientY;
+  tMoved = false;
+  resetWiggle();
+  mouseInside = true;                       // 触摸时显示严肃脸
+  refreshDog();
+  holdTimer = setTimeout(()=>{ holdTimer=null; startBark(); }, HOLD_DELAY);
+}, {passive:false});
+
+window.addEventListener('touchmove', e=>{
+  if(touchId===null) return;
+  const t = findTouch(e, touchId);
+  if(!t) return;
+  e.preventDefault();
+  const dx = t.clientX - tLastX, dy = t.clientY - tLastY;
+  tLastX = t.clientX; tLastY = t.clientY;
+  if(!tMoved){
+    /* 移动超过阈值才算“想摸头”，并取消长按叫叫叫；否则继续等待长按 */
+    if(Math.abs(t.clientX - tStartX) + Math.abs(t.clientY - tStartY) <= HOLD_MOVE_THRESHOLD) return;
+    tMoved = true;
+    if(holdTimer){ clearTimeout(holdTimer); holdTimer=null; }
+  }
+  applyWiggle(dx, dy);
+}, {passive:false});
+
+function finishTouch(){
+  if(holdTimer){ clearTimeout(holdTimer); holdTimer=null; }
+  if(holding) endBark();
+  touchId=null;
+  mouseInside=false;
+  resetWiggle();
+  refreshDog();
+}
+window.addEventListener('touchend', e=>{
+  if(touchId===null) return;
+  if(!findTouch(e, touchId)) return;       // 不是追踪中的那根手指抬起
+  finishTouch();
+});
+window.addEventListener('touchcancel', finishTouch);
+
+window.dogCameraBark = async function(){
+  if(holding) return false;
+  await startBark();
+  if(!holding) return false;
+  window.setTimeout(()=>{ if(holding) endBark(); }, 650);
+  return true;
+};
+</script>
+<script type="module" src="app.js"></script>
+</body>
 </html>
