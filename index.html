@@ -10,7 +10,6 @@
 <title>大狗，跟我叫！</title>
 </head>
 <body>
-
   <a id="backBtn" href="#title">↑ 回到大狗</a>
 
   <h1 id="title">大狗叫叫叫</h1>
@@ -39,7 +38,6 @@
       </div>
     </div>
   </div>
-
   <div id="hints">
     <span>👆 按住 = 严肃 + 叫叫叫，松手持续叫</span>
     <span>⇄ 左右晃 = 摸头</span>
@@ -47,7 +45,6 @@
     <span>点头 / 摇头 = 大狗跟着晃</span>
   </div>
   <div id="foot">BGM / 叫声素材来自大狗原网页 · MP3 音乐本地播放</div>
-
   <div id="overlay">
     <div class="card">
       <div class="big">🐶</div>
@@ -59,11 +56,6 @@
 
 <script>
 'use strict';
-/* =====================================================================
- * 配置区：BGM / 音效素材路径（相对 dog/ 目录）。
- * 音效文件无法加载时回退到浏览器程序合成。
- * ===================================================================== */
-
 const TRACKS = [
   {name:'欸？大狗！',           link:'https://b23.tv/Eh56pbP', url:'bgm/欸？大狗！.mp3'},
   {name:'我的悲伤是狗叫的',     link:'https://b23.tv/fYywQYs', url:'bgm/我的悲伤是狗叫的.mp3'},
@@ -71,11 +63,9 @@ const TRACKS = [
   {name:'🐶 叫 香 🐶',          link:'https://b23.tv/9vIHLdV', url:'bgm/🐶叫香🐶.mp3'},
   {name:'疯一样的大狗',         link:'https://b23.tv/zbouIAM', url:'bgm/疯一样的大狗.mp3'},
 ];
-/* 音效路径（相对 dog/ 目录） */
 const SFX_DOG_URL  = 'sfx/大狗.mp3';  // 音效1：大狗
 const SFX_BARK_URL = 'sfx/叫.mp3';    // 音效2：叫
 
-/* ---------- 交互参数 ---------- */
 const START_RATE = 0.5;        // 长按起始音调：-1 八度（即 0.5x）
 const MAX_RATE   = 5;        // 长按最高音调
 const RATE_STEP  = 0.1;        // 每次升调幅度（速度 0.1x）
@@ -87,7 +77,6 @@ const HOLD_MOVE_THRESHOLD = 12;// 触摸移动超过该像素即视为“想摸�
 const BGM_VOLUME = 0.75;        // BGM 正常音量
 const BGM_DUCK_VOLUME = 0.1;    // 音效（大狗/叫）触发时 BGM 压低到的音量
 
-/* ---------- DOM ---------- */
 const dogImg   = document.getElementById('dog');
 const vWrap    = document.getElementById('vWrap');
 const hitZone  = document.getElementById('hitZone');
@@ -101,12 +90,10 @@ const cameraWidget = document.getElementById('cameraWidget');
 const cameraVideo = document.getElementById('cameraVideo');
 const cameraButton = document.getElementById('cameraButton');
 const cameraStatus = document.getElementById('cameraStatus');
-
 const IMG = { serious:'大狗严肃.jpg', smile:'大狗笑.jpg', pet:'大狗摸头.jpg', bark:'大狗叫.jpg' };
 function imgSrc(key){ return `dog/${IMG[key]}`; }
 Object.values(IMG).forEach(rel=>{ const im=new Image(); im.src=`dog/${rel}`; });
 
-/* ---------- 全局状态 ---------- */
 let actx=null, started=false;
 let holding=false, barkPlaying=false, holdStart=0;
 let woofSrc=null, woofGain=null, barkSrc=null, rateTimer=null;
@@ -117,15 +104,9 @@ let hCur=0,vCur=0,hRight=false,hLeft=false,vUp=false,vDown=false;
 let hAnimUntil=0,vAnimUntil=0;
 let touchId=null, tStartX=0, tStartY=0, tLastX=0, tLastY=0, tMoved=false, holdTimer=null;
 let breatheTimer=null, breatheAnim=null;
-
 const bgmAudio = new Audio();
 bgmAudio.volume = BGM_VOLUME;
 
-/* =====================================================================
- * 音效合成（本地音效文件无法加载时的备用方案）
- * ===================================================================== */
-
-/* 音效1：大狗（低沉“嗷呜”低吼） */
 function renderWoof(sr){
   const dur=0.38, n=Math.floor(dur*sr), out=new Float32Array(n);
   let ph=0, phN=0;
@@ -142,13 +123,12 @@ function renderWoof(sr){
   return out;
 }
 
-/* 音效2：叫（持续的长叫，音调有明显高低起伏，整段可无缝循环填满时长） */
 function renderHowl(sr){
   const L=3.0, seam=0.06;                 // 3 秒一段，内含多次大起伏
   const phraseLen=Math.floor(L*sr), seamN=Math.floor(seam*sr);
   const totalLen=phraseLen+seamN;
   const R=new Float32Array(totalLen);
-  const period=1.5;                       // 起伏周期（s）
+  const period=1.5;
   let ph=0, noisePh=12345, lp=0;
   for(let i=0;i<totalLen;i++){
     const t=i/sr;
@@ -180,7 +160,6 @@ function renderHowl(sr){
   return B;
 }
 
-/* ---------- 长按呼吸（跟「音效-大狗」速度同步） ---------- */
 function startBreathing(){
   stopBreathing();
   const tick=()=>{
@@ -198,7 +177,6 @@ function stopBreathing(){
   if(breatheAnim){ try{ breatheAnim.cancel(); }catch(e){} breatheAnim=null; }
 }
 
-/* ---------- 叫的时候：地动山摇 + 持续放大 ---------- */
 function startShake(){
   hitZone.classList.add('shake');
   document.body.classList.add('page-shake');
@@ -216,7 +194,6 @@ function startZoom(durSec){
 function stopZoom(){
   dogImg.classList.remove('zooming');
 }
-
 function finishBark(){
   if(!barkPlaying) return;
   barkPlaying=false;
@@ -233,7 +210,6 @@ function bufferFromSamples(actx,samples){
   return buf;
 }
 
-/* 加载音效：先走 CDN，失败回退本地，再失败返回 null（由调用方回退合成） */
 async function loadSfx(rel){
   if(!rel) return null;
   try{
@@ -246,9 +222,6 @@ async function loadSfx(rel){
   }
 }
 
-/* =====================================================================
- * 播放器：BGM 队列 + 现在播放 UI
- * ===================================================================== */
 function pickNext(){
   const others=TRACKS.filter((_,i)=>i!==trackIndex);
   return others[Math.floor(Math.random()*others.length)];
@@ -301,7 +274,6 @@ toggleBgmButton.addEventListener('click', async ()=>{
   }
 });
 
-/* 网页一加载就预加载随机一首 BGM，点开始时立刻能播 */
 function preloadTrack(t){
   if(!t || !t.url) return t;
   trackIndex = TRACKS.indexOf(t);
@@ -333,9 +305,6 @@ overlay.addEventListener('click', ()=>{ startExperience(); });
 
 skipBtn.addEventListener('click', ()=>{ if(started && !holding && !barkPlaying) playTrack(pickNext()); });
 
-/* =====================================================================
- * 图片状态机 + 摸头互动
- * ===================================================================== */
 function refreshDog(){
   let key;
   if(barkPlaying)                 key='bark';
@@ -411,9 +380,6 @@ hitZone.addEventListener('mousemove', e=>{
   applyWiggle(dx, dy);
 });
 
-/* =====================================================================
- * 按住叫叫叫（音调/速度爬升 + 松手叫声，时长 = 按住时长）
- * ===================================================================== */
 async function startBark(){
   await ensureStarted();
   if(holding) return;
@@ -502,9 +468,6 @@ hitZone.addEventListener('mousedown', e=>{
 });
 window.addEventListener('mouseup', e=>{ if(touchId===null && e.button===0) endBark(); });
 
-/* =====================================================================
- * 触屏支持：长按 = 叫叫叫；左右/上下滑动 = 摸头（与鼠标逻辑共用 applyWiggle）
- * ===================================================================== */
 function findTouch(e, id){
   const lists = [e.touches, e.changedTouches];
   for(let k=0;k<lists.length;k++){
@@ -516,7 +479,7 @@ function findTouch(e, id){
 }
 
 hitZone.addEventListener('touchstart', e=>{
-  if(touchId!==null) return;               // 只跟踪第一根手指
+  if(touchId!==null) return;
   e.preventDefault();
   const t = e.changedTouches[0];
   if(!t) return;
@@ -525,7 +488,7 @@ hitZone.addEventListener('touchstart', e=>{
   tStartY = tLastY = t.clientY;
   tMoved = false;
   resetWiggle();
-  mouseInside = true;                       // 触摸时显示严肃脸
+  mouseInside = true;
   refreshDog();
   holdTimer = setTimeout(()=>{ holdTimer=null; startBark(); }, HOLD_DELAY);
 }, {passive:false});
@@ -556,7 +519,7 @@ function finishTouch(){
 }
 window.addEventListener('touchend', e=>{
   if(touchId===null) return;
-  if(!findTouch(e, touchId)) return;       // 不是追踪中的那根手指抬起
+  if(!findTouch(e, touchId)) return;
   finishTouch();
 });
 window.addEventListener('touchcancel', finishTouch);
