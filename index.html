@@ -230,11 +230,9 @@
 <script>
 'use strict';
 /* =====================================================================
- * 配置区：BGM / 音效素材路径（相对 dog/ 目录）。资源经 jsDelivr CDN 加速，
- * CDN 失败时自动回退到本地文件；音效缺失时回退到浏览器程序合成。
+ * 配置区：BGM / 音效素材路径（相对 dog/ 目录）。
+ * 音效文件无法加载时回退到浏览器程序合成。
  * ===================================================================== */
-const CDN_BASE = 'https://cdn.jsdelivr.net/gh/TayLin99/TayLin99.github.io@main/dog';
-function cdn(rel){ return CDN_BASE + '/' + rel.split('/').map(encodeURIComponent).join('/'); }
 
 const TRACKS = [
   {name:'欸？大狗！',           link:'https://b23.tv/Eh56pbP', url:'bgm/欸？大狗！.mp3'},
@@ -407,14 +405,14 @@ function bufferFromSamples(actx,samples){
 /* 加载音效：先走 CDN，失败回退本地，再失败返回 null（由调用方回退合成） */
 async function loadSfx(rel){
   if(!rel) return null;
-  for(const url of [cdn(rel), `dog/${rel}`]){
-    try{
-      const r=await fetch(url);
-      if(!r.ok) continue;
-      return await actx.decodeAudioData(await r.arrayBuffer());
-    }catch(e){}
+  try{
+    const response=await fetch(`dog/${rel}`);
+    if(!response.ok) return null;
+    return await actx.decodeAudioData(await response.arrayBuffer());
+  }catch(error){
+    console.warn('Could not load the local sound effect:', error);
+    return null;
   }
-  return null;
 }
 
 /* =====================================================================
@@ -426,7 +424,7 @@ function pickNext(){
 }
 
 function trackSrc(t){
-  return (t.url && !t.cdnFailed) ? cdn(t.url) : `dog/${t.url}`;
+  return `dog/${t.url}`;
 }
 let currentUrl = null;
 
@@ -442,20 +440,7 @@ async function playTrack(t){
   try{
     await bgmAudio.play();
   }catch(error){
-    console.warn('Could not play the music file; trying a local copy.', error);
-    if(t.url && !t.cdnFailed){
-      t.cdnFailed = true;
-      const localSrc = trackSrc(t);
-      bgmAudio.src = localSrc;
-      currentUrl = localSrc;
-      bgmAudio.load();
-      try{
-        await bgmAudio.play();
-        return;
-      }catch(localError){
-        console.error('Could not play the local music file.', localError);
-      }
-    }
+    console.error('Could not play the local music file:', error);
     nowState.textContent = '音乐播放失败';
   }
 }
