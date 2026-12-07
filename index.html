@@ -17,7 +17,7 @@
 
   <aside id="cameraWidget" aria-label="摄像头互动">
     <video id="cameraVideo" autoplay muted playsinline aria-label="摄像头预览"></video>
-    <p id="cameraStatus" aria-live="polite">打开摄像头，张嘴、点头或摇头逗大狗</p>
+    <p id="cameraStatus" aria-live="polite">打开摄像头，张嘴、点头、摇头或握拳逗大狗</p>
     <button id="cameraButton" type="button">开启摄像头互动</button>
     <p id="cameraPrivacy">画面只在浏览器本地识别，不会上传</p>
   </aside>
@@ -43,6 +43,7 @@
     <span>⇄ 左右晃 = 摸头</span>
     <span>⇅ 上下晃 = 摸头</span>
     <span>点头 / 摇头 = 大狗跟着晃</span>
+    <span>握拳按住 = 大狗低吼；张开手掌 = 大狗开始叫</span>
   </div>
   <div id="foot">BGM / 叫声素材来自大狗原网页 · MP3 音乐本地播放</div>
   <div id="overlay">
@@ -95,7 +96,7 @@ function imgSrc(key){ return `dog/${IMG[key]}`; }
 Object.values(IMG).forEach(rel=>{ const im=new Image(); im.src=`dog/${rel}`; });
 
 let actx=null, started=false;
-let holding=false, barkPlaying=false, holdStart=0;
+let holding=false, barkPlaying=false, holdStart=0, cameraHoldRequested=false;
 let woofSrc=null, woofGain=null, barkSrc=null, rateTimer=null;
 let rate=START_RATE, trackIndex=-1;
 let woofBuf=null, barkBuf=null;
@@ -530,6 +531,17 @@ window.dogCameraBark = async function(){
   if(!holding) return false;
   window.setTimeout(()=>{ if(holding) endBark(); }, 650);
   return true;
+};
+
+window.dogCameraHoldStart = async function(){
+  cameraHoldRequested=true;
+  await startBark();
+  if(!cameraHoldRequested && holding) endBark();
+};
+
+window.dogCameraHoldEnd = function(){
+  cameraHoldRequested=false;
+  if(holding) endBark();
 };
 
 window.dogCameraWiggle = function(axis){

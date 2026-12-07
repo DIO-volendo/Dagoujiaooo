@@ -6,29 +6,43 @@ const cameraStatus = document.querySelector('#cameraStatus');
 const visionVersion = '0.10.21';
 const wasmFiles = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${visionVersion}/wasm`;
 const faceModel = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const handModel = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
 let faceLandmarker;
+let handLandmarker;
+let visionModule;
+let visionFiles;
 let cameraStream;
 let cameraRunning = false;
+let handGestureAvailable = false;
 let mouthWasOpen = false;
+let handGesture = 'none';
+let handGestureCandidate = 'none';
+let handGestureCandidateFrames = 0;
 let lastBarkAt = 0;
 let headPoseSamples = [];
 let lastHeadWiggleAt = 0;
 
 const headGestureWindowMs = 900;
 const headGestureCooldownMs = 1000;
+const handGestureConfirmFrames = 3;
 
 function setCameraStatus(message, state = '') {
   cameraStatus.textContent = message;
   cameraStatus.dataset.state = state;
 }
 
+async function loadVision() {
+  if (visionModule && visionFiles) return;
+  visionModule = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${visionVersion}/+esm`);
+  visionFiles = await visionModule.FilesetResolver.forVisionTasks(wasmFiles);
+}
+
 async function loadFaceLandmarker() {
   if (faceLandmarker) return faceLandmarker;
 
   setCameraStatus('正在准备嘴型识别…');
-  const vision = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${visionVersion}/+esm`);
-  const files = await vision.FilesetResolver.forVisionTasks(wasmFiles);
+  await loadVision();
   const options = {
     baseOptions: { modelAssetPath: faceModel },
     runningMode: 'VIDEO',
@@ -40,13 +54,13 @@ async function loadFaceLandmarker() {
   };
 
   try {
-    faceLandmarker = await vision.FaceLandmarker.createFromOptions(files, {
+    faceLandmarker = await visionModule.FaceLandmarker.createFromOptions(visionFiles, {
       ...options,
       baseOptions: { ...options.baseOptions, delegate: 'GPU' }
     });
   } catch (gpuError) {
     console.warn('GPU face tracking unavailable; retrying on CPU.', gpuError);
-    faceLandmarker = await vision.FaceLandmarker.createFromOptions(files, {
+    faceLandmarker = await visionModule.FaceLandmarker.createFromOptions(visionFiles, {
       ...options,
       baseOptions: { ...options.baseOptions, delegate: 'CPU' }
     });
@@ -54,8 +68,81 @@ async function loadFaceLandmarker() {
   return faceLandmarker;
 }
 
+async function loadHandLandmarker() {
+  if (handLandmarker) return handLandmarker;
+
+  setCameraStatus('正在准备握拳识别…');
+  await loadVision();
+  const options = {
+    baseOptions: { modelAssetPath: handModel },
+    runningMode: 'VIDEO',
+    numHands: 1,
+    minHandDetectionConfidence: 0.55,
+    minHandPresenceConfidence: 0.55,
+    minTrackingConfidence: 0.55
+  };
+
+  try {
+    handLandmarker = await visionModule.HandLandmarker.createFromOptions(visionFiles, {
+      ...options,
+      baseOptions: { ...options.baseOptions, delegate: 'GPU' }
+    });
+  } catch (gpuError) {
+    console.warn('GPU hand tracking unavailable; retrying on CPU.', gpuError);
+    handLandmarker = await visionModule.HandLandmarker.createFromOptions(visionFiles, {
+      ...options,
+      baseOptions: { ...options.baseOptions, delegate: 'CPU' }
+    });
+  }
+  return handLandmarker;
+}
+
 function pointDistance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function classifyHandGesture(landmarks) {
+  if (!landmarks) return 'none';
+
+  const wrist = landmarks[0];
+  const fingers = [[8, 6], [12, 10], [16, 14], [20, 18]];
+  const extendedCount = fingers.reduce((count, [tipIndex, pipIndex]) => {
+    const tipDistance = pointDistance(landmarks[tipIndex], wrist);
+    const pipDistance = pointDistance(landmarks[pipIndex], wrist);
+    return count + (tipDistance > pipDistance * 1.12 ? 1 : 0);
+  }, 0);
+
+  if (extendedCount >= 3) return 'open';
+  if (extendedCount <= 1) return 'fist';
+  return null;
+}
+
+function updateHandGesture(landmarks) {
+  const detectedGesture = classifyHandGesture(landmarks);
+  if (detectedGesture === null) {
+    handGestureCandidate = handGesture;
+    handGestureCandidateFrames = 0;
+    return;
+  }
+
+  if (detectedGesture !== handGestureCandidate) {
+    handGestureCandidate = detectedGesture;
+    handGestureCandidateFrames = 1;
+    return;
+  }
+
+  handGestureCandidateFrames += 1;
+  if (handGestureCandidateFrames < handGestureConfirmFrames || detectedGesture === handGesture) return;
+
+  const previousGesture = handGesture;
+  handGesture = detectedGesture;
+  if (previousGesture === 'fist') window.dogCameraHoldEnd();
+  if (handGesture === 'fist') {
+    window.dogCameraHoldStart().catch((error) => {
+      console.error('Could not start the camera hold:', error);
+      setCameraStatus('握拳互动启动失败，请点击大狗后重试。', 'error');
+    });
+  }
 }
 
 function measureRange(samples, key) {
@@ -120,8 +207,17 @@ function detectMouth() {
   try {
     const result = faceLandmarker.detectForVideo(cameraVideo, performance.now());
     const landmarks = result.faceLandmarks?.[0];
+    if (handLandmarker) {
+      const hands = handLandmarker.detectForVideo(cameraVideo, performance.now()).landmarks;
+      updateHandGesture(hands?.[0]);
+    }
     if (!landmarks) {
-      setCameraStatus('没有看到人脸，请看向镜头。');
+      setCameraStatus(handGesture === 'fist'
+        ? '握拳按住，大狗低吼中；张开手掌触发叫声！'
+        : handGestureAvailable
+          ? '没有看到人脸，请看向镜头。'
+          : '握拳识别不可用；请看向镜头使用嘴型和头部互动。',
+      handGestureAvailable ? '' : 'error');
       mouthWasOpen = false;
       headPoseSamples = [];
     } else {
@@ -132,8 +228,15 @@ function detectMouth() {
       const now = performance.now();
 
       detectHeadGesture(landmarks, now);
-      setCameraStatus(isMouthOpen ? '看到你张嘴啦，大狗跟着叫！' : '张嘴、点头或摇头试试。', 'ready');
-      if (isMouthOpen && !mouthWasOpen && now - lastBarkAt > 850) {
+      const handStatus = handGesture === 'fist'
+        ? '握拳按住，大狗低吼中；张开手掌触发叫声！'
+        : handGesture === 'open'
+          ? '识别到张开手掌；握拳可让大狗低吼。'
+          : handGestureAvailable
+            ? null
+            : '握拳识别不可用；仍可张嘴、点头或摇头互动。';
+      setCameraStatus(handStatus || (isMouthOpen ? '看到你张嘴啦，大狗跟着叫！' : '张嘴、点头、摇头或握拳试试。'), handGestureAvailable ? 'ready' : 'error');
+      if (isMouthOpen && handGesture !== 'open' && !mouthWasOpen && now - lastBarkAt > 850) {
         lastBarkAt = now;
         window.dogCameraBark().catch((error) => {
           console.error('Could not trigger the camera bark:', error);
@@ -143,9 +246,9 @@ function detectMouth() {
       mouthWasOpen = isMouthOpen;
     }
   } catch (error) {
-    console.error('Face detection failed:', error);
+    console.error('Camera gesture detection failed:', error);
     stopCamera(false);
-    setCameraStatus('嘴型识别失败，请关闭摄像头后重试。', 'error');
+    setCameraStatus('摄像头手势识别失败，请关闭摄像头后重试。', 'error');
     return;
   }
 
@@ -168,11 +271,23 @@ async function startCamera() {
     cameraVideo.srcObject = cameraStream;
     await cameraVideo.play();
     await loadFaceLandmarker();
+    try {
+      await loadHandLandmarker();
+      handGestureAvailable = true;
+    } catch (error) {
+      console.error('Could not load the hand gesture model:', error);
+      handGestureAvailable = false;
+    }
 
     cameraRunning = true;
     cameraWidget.classList.add('is-live');
     cameraButton.textContent = '关闭摄像头';
-    setCameraStatus('摄像头已开启，张嘴或点头、摇头试试。', 'ready');
+    setCameraStatus(
+      handGestureAvailable
+        ? '摄像头已开启，张嘴、点头、摇头或握拳试试。'
+        : '握拳识别模型加载失败；嘴型和头部互动仍可使用。',
+      handGestureAvailable ? 'ready' : 'error'
+    );
     window.requestAnimationFrame(detectMouth);
   } catch (error) {
     console.error('Could not start camera:', error);
@@ -182,7 +297,7 @@ async function startCamera() {
     } else if (error.name === 'NotFoundError') {
       setCameraStatus('没有找到可用的摄像头。', 'error');
     } else {
-      setCameraStatus('摄像头或嘴型识别启动失败，请检查网络后重试。', 'error');
+      setCameraStatus('摄像头或识别模型启动失败，请检查网络后重试。', 'error');
     }
   } finally {
     cameraButton.disabled = false;
@@ -192,6 +307,10 @@ async function startCamera() {
 function stopCamera(resetMessage = true) {
   cameraRunning = false;
   mouthWasOpen = false;
+  if (handGesture === 'fist') window.dogCameraHoldEnd();
+  handGesture = 'none';
+  handGestureCandidate = 'none';
+  handGestureCandidateFrames = 0;
   headPoseSamples = [];
   if (cameraStream) {
     cameraStream.getTracks().forEach((track) => track.stop());
